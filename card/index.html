@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="robots" content="noindex,nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <title>명함 · 인카금융서비스</title>
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="담당 설계사 명함" />
+    <meta property="og:description" content="인카금융서비스 · 눌러서 전화하거나 연락처에 저장" />
+    <meta property="og:image" content="https://incarmarketing.github.io/dsm-report/card/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="theme-color" content="#eef1f7" />
+    <style>
+      @font-face {
+        font-family: SUIT;
+        src: url(../suit.woff2) format('woff2');
+        font-weight: 100 900;
+        font-display: swap;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      body {
+        font-family:
+          SUIT,
+          -apple-system,
+          'Apple SD Gothic Neo',
+          'Malgun Gothic',
+          sans-serif;
+        background: linear-gradient(160deg, #cfe0ff, #efe9ff 45%, #eef1f7);
+        background-attachment: fixed;
+        color: #15171c;
+        min-height: 100vh;
+        -webkit-font-smoothing: antialiased;
+      }
+      main {
+        max-width: 440px;
+        margin: 0 auto;
+        padding: calc(20px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom));
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        border-radius: 28px;
+        box-shadow: 0 18px 44px rgba(39, 57, 140, 0.24);
+      }
+      .g {
+        display: flex;
+        margin: 18px -5px 0;
+      }
+      a,
+      button {
+        font: inherit;
+        color: inherit;
+        text-decoration: none;
+        border: 0;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .g a {
+        flex: 1;
+        margin: 0 5px;
+        height: 54px;
+        line-height: 54px;
+        text-align: center;
+        border-radius: 18px;
+        background: #fff;
+        font-weight: 700;
+      }
+      .s {
+        display: block;
+        width: 100%;
+        height: 58px;
+        margin-top: 12px;
+        border-radius: 18px;
+        background: #27398c;
+        color: #fff;
+        font-size: 17px;
+        font-weight: 700;
+      }
+      p {
+        margin-top: 18px;
+        text-align: center;
+        font-size: 13px;
+        line-height: 1.6;
+        color: #5b6275;
+      }
+      #m {
+        margin-top: 40vh;
+        font-size: 16px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p id="m" role="status">명함을 여는 중</p>
+      <div id="v" hidden>
+        <canvas id="c" width="1080" height="1350" role="img"></canvas>
+        <div class="g" id="g"></div>
+        <button class="s" id="s">연락처에 저장</button>
+        <p id="n">인증·자격은 회사가 증빙을 확인한 것만 표시됩니다.</p>
+      </div>
+    </main>
+    <script>
+      /*
+ * 디지털 명함 그림. 앱 미리 보기, 이미지로 보내기, 고객이 여는 웹 명함(web/card)이 모두 이 함수로 그려 똑같이 보인다.
+ * 화면 코드의 다른 값을 쓰지 않는다(웹 명함에도 그대로 들어가기 때문).
+ */
+const VCW = 1080;
+const VCH = 1350;
+// 디자인 [이름, 미리 보기 색]
+const VCS = {
+  photo: ['사진 크게', 'linear-gradient(180deg,#8fa6dd 35%,#16225c)'],
+  navy: ['남색', 'linear-gradient(135deg,#1b2b75,#4a69d8)'],
+  aurora: ['오로라', 'linear-gradient(135deg,#a9c8ff,#d9c4ff 55%,#ffd3ea)'],
+  white: ['흰색', 'linear-gradient(180deg,#fff,#eef1f8)'],
+};
+/*
+ * x 캔버스, o {n 이름, pos, co, dept, ph, tel, em, intro, certs[], st}, img 얼굴 사진, mark 회사 마크
+ */
+const vcDraw = (x, o, img, mark) => {
+  const W = VCW;
+  const H = VCH;
+  const P = 84;
+  const F_ = 'SUIT,sans-serif';
+  const ok = (i) => i && i.complete && i.naturalWidth;
+  const st = o.st === 'photo' && !ok(img) ? 'navy' : VCS[o.st] ? o.st : 'navy';
+  const dark = st === 'navy' || st === 'photo';
+  const ink = dark ? '#fff' : '#15171c';
+  const sub = dark ? 'rgba(255,255,255,0.78)' : '#4b5268';
+  const font = (s, w) => (x.font = `${w} ${s}px ${F_}`);
+  const T = (t, X, Y, s, w, c, al) => {
+    font(s, w);
+    x.fillStyle = c;
+    x.textAlign = al || 'left';
+    x.textBaseline = 'alphabetic';
+    x.fillText(t, X, Y);
+  };
+  const tw = (t, s, w) => {
+    font(s, w);
+    return x.measureText(t).width;
+  };
+  // 칸보다 길면 글자를 줄이고, 그래도 길면 자른다
+  const fit = (t, s, w, m) => {
+    while (s > 26 && tw(t, s, w) > m) {
+      s -= 2;
+    }
+    if (tw(t, s, w) > m) {
+      while (t.length > 1 && tw(t + '…', s, w) > m) {
+        t = t.slice(0, -1);
+      }
+      t += '…';
+    }
+    return [t, s];
+  };
+  const RR = (X, Y, w, h, r) => {
+    x.beginPath();
+    x.moveTo(X + r, Y);
+    x.arcTo(X + w, Y, X + w, Y + h, r);
+    x.arcTo(X + w, Y + h, X, Y + h, r);
+    x.arcTo(X, Y + h, X, Y, r);
+    x.arcTo(X, Y, X + w, Y, r);
+    x.closePath();
+  };
+  const lin = (Y0, Y1, a, b, X1 = 0) => {
+    const g = x.createLinearGradient(0, Y0, X1, Y1);
+    g.addColorStop(0, a);
+    g.addColorStop(1, b);
+    return g;
+  };
+  const glow = (X, Y, r, c) => {
+    const g = x.createRadialGradient(X, Y, 0, X, Y, r);
+    g.addColorStop(0, `rgba(${c},0.85)`);
+    g.addColorStop(1, `rgba(${c},0)`);
+    x.fillStyle = g;
+    x.fillRect(0, 0, W, H);
+  };
+  x.clearRect(0, 0, W, H);
+  // 바탕
+  if (st === 'photo') {
+    x.imageSmoothingQuality = 'high';
+    x.drawImage(img, 0, 0, W, H);
+    x.fillStyle = lin(H * 0.38, H * 0.84, 'rgba(14,22,66,0)', 'rgba(14,22,66,0.95)');
+    x.fillRect(0, H * 0.38, W, H * 0.62);
+    x.fillStyle = lin(0, 220, 'rgba(14,22,66,0.45)', 'rgba(14,22,66,0)');
+    x.fillRect(0, 0, W, 220);
+  } else if (st === 'navy') {
+    x.fillStyle = lin(0, H, '#17246a', '#2a419f', W);
+    x.fillRect(0, 0, W, H);
+    glow(W * 0.95, H * 0.12, 760, '92,122,236');
+  } else if (st === 'aurora') {
+    x.fillStyle = lin(0, H, '#cfe0ff', '#efe3ff', W);
+    x.fillRect(0, 0, W, H);
+    glow(W * 0.08, H * 0.1, 820, '116,164,255');
+    glow(W * 0.98, H * 0.32, 800, '192,150,255');
+    glow(W * 0.7, H, 760, '255,176,216');
+  } else {
+    x.fillStyle = lin(0, H, '#ffffff', '#eef1f8');
+    x.fillRect(0, 0, W, H);
+  }
+  // 회사
+  let lx = P;
+  if (ok(mark)) {
+    if (dark) {
+      x.fillStyle = '#fff';
+      RR(P, 66, 68, 68, 20);
+      x.fill();
+      x.drawImage(mark, P + 9, 75, 50, 50);
+    } else {
+      x.drawImage(mark, P, 70, 60, 60);
+    }
+    lx += 86;
+  }
+  T(
+    ...((q) => [q[0], lx, 113, q[1]])(fit(o.co || '인카금융서비스', 36, 800, W - lx - P)),
+    800,
+    dark ? '#fff' : '#27398c',
+  );
+  // 얼굴
+  if (st !== 'photo' && ok(img)) {
+    const w = 440;
+    const h = 550;
+    const X = W - P - w;
+    x.save();
+    RR(X, 190, w, h, 56);
+    x.clip();
+    x.imageSmoothingQuality = 'high';
+    x.drawImage(img, X, 190, w, h);
+    x.restore();
+  }
+  // 아래에서부터 쌓는다: 연락처 → 한 줄 소개 → 인증 → 이름
+  const rows = [
+    ['휴대폰', o.ph],
+    ['사무실', o.tel],
+    ['이메일', o.em],
+  ].filter((r) => r[1]);
+  let y = H - 84;
+  for (const [k, v] of rows.slice().reverse()) {
+    T(k, P, y, 32, 600, sub);
+    T(...((q) => [q[0], P + 140, y, q[1]])(fit(v, 38, 700, W - P * 2 - 140)), 700, ink);
+    y -= 62;
+  }
+  if (rows.length) {
+    x.fillStyle = dark ? 'rgba(255,255,255,0.22)' : 'rgba(39,57,140,0.16)';
+    x.fillRect(P, y - 4, W - P * 2, 2);
+    y -= 52;
+  }
+  // 한 줄 소개(두 줄까지)
+  if (o.intro) {
+    const l = [''];
+    font(36, 500);
+    for (const c of o.intro) {
+      if (x.measureText(l[l.length - 1] + c).width > W - P * 2) {
+        l.push('');
+      }
+      l[l.length - 1] += c;
+    }
+    for (const t of l.slice(0, 2).reverse()) {
+      T(t.trim(), P, y, 36, 500, sub);
+      y -= 52;
+    }
+    y -= 8;
+  }
+  // 인증 배지
+  const cs = o.certs || [];
+  if (cs.length) {
+    const L = [[]];
+    let u = 0;
+    for (const c of cs) {
+      const w = tw(c, 30, 700) + 48;
+      if (u + w > W - P * 2) {
+        L.push([]);
+        u = 0;
+      }
+      L[L.length - 1].push([c, P + u, w]);
+      u += w + 14;
+    }
+    y -= 34;
+    for (const r of L.slice(0, 2).reverse()) {
+      for (const [c, X, w] of r) {
+        RR(X, y - 26, w, 58, 29);
+        x.fillStyle = dark ? 'rgba(255,255,255,0.18)' : 'rgba(39,57,140,0.1)';
+        x.fill();
+        T(c, X + 24, y + 14, 30, 700, dark ? '#fff' : '#27398c');
+      }
+      y -= 72;
+    }
+    y -= 8;
+  }
+  const s = [o.dept, o.pos].filter(Boolean).join('  ·  ');
+  if (s) {
+    T(...((q) => [q[0], P, y, q[1]])(fit(s, 40, 600, W - P * 2)), 600, sub);
+    y -= 66;
+  }
+  T(...((q) => [q[0], P, y, q[1]])(fit(o.n, 104, 800, W - P * 2)), 800, ink);
+};
+// 연락처 파일(vCard) 글자
+const vcFile = (o, b64) => {
+  const e = (t) =>
+    String(t || '')
+      .replace(/[\\;,]/g, '\\$&')
+      .replace(/\s+/g, ' ');
+  return (
+    [
+      'BEGIN:VCARD',
+      'VERSION:3.0',
+      `N:${e(o.n)};;;;`,
+      `FN:${e(o.n)}`,
+      `ORG:${e(o.co)}${o.dept ? ';' + e(o.dept) : ''}`,
+      o.pos && `TITLE:${e(o.pos)}`,
+      o.ph && `TEL;TYPE=CELL:${e(o.ph)}`,
+      o.tel && `TEL;TYPE=WORK:${e(o.tel)}`,
+      o.em && `EMAIL;TYPE=INTERNET:${e(o.em)}`,
+      b64 && `PHOTO;ENCODING=b;TYPE=JPEG:${b64}`,
+      'END:VCARD',
+    ]
+      .filter(Boolean)
+      .join('\r\n') + '\r\n'
+  );
+};
+
+      const API = 'https://asgvuudduyekabpprwht.supabase.co/rest/v1/rpc/dsm_vc_open';
+      const KEY = 'sb_publishable_UQHpsYgDkay3JaNewuzzAQ_5eHGYcjX';
+      const CN = {"igl": "생명보험 우수인증설계사", "igs": "손해보험 우수인증설계사", "mdrt": "MDRT 회원", "cot": "COT 회원", "tot": "TOT 회원", "cfp": "CFP 자격자", "afpk": "AFPK 자격자"};
+      const $ = (i) => document.getElementById(i);
+      const q = new URLSearchParams(location.search);
+      const k = q.get('k') || '';
+      const pic = (u) =>
+        new Promise((r) => {
+          if (!u) {
+            return r(null);
+          }
+          const i = new Image();
+          i.onload = () => r(i);
+          i.onerror = () => r(null);
+          i.src = u;
+        });
+      // 연락처 저장. 카카오톡 안에서는 파일을 받을 수 없어 휴대폰 브라우저로 넘긴다
+      const save = (o, img) => {
+        if (/KAKAOTALK/i.test(navigator.userAgent)) {
+          location.href =
+            'kakaotalk://web/openExternal?url=' +
+            encodeURIComponent(location.origin + location.pathname + '?k=' + k + '&s=1');
+          return;
+        }
+        let b = '';
+        if (img) {
+          const c = document.createElement('canvas');
+          c.width = c.height = 320;
+          c.getContext('2d').drawImage(
+            img,
+            0,
+            img.naturalHeight * 0.03,
+            img.naturalWidth,
+            img.naturalWidth,
+            0,
+            0,
+            320,
+            320,
+          );
+          b = c.toDataURL('image/jpeg', 0.8).split(',')[1];
+        }
+        const u = URL.createObjectURL(new Blob([vcFile(o, b)], { type: 'text/vcard' }));
+        const a = document.createElement('a');
+        a.href = u;
+        a.download = 'contact.vcf';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(u), 8000);
+      };
+      (async () => {
+        let j;
+        try {
+          if (!/^[A-Za-z0-9_-]{20,40}$/.test(k)) {
+            throw 0;
+          }
+          const r = await fetch(API, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', apikey: KEY },
+            body: JSON.stringify({ k }),
+          });
+          j = await r.json();
+          if (!r.ok) {
+            $('m').textContent = '잠시 후 다시 열어 주세요.';
+            return;
+          }
+        } catch (e) {
+          j = null;
+          if (e !== 0) {
+            $('m').textContent = '인터넷 연결을 확인해 주세요.';
+            return;
+          }
+        }
+        if (!j || j.err) {
+          $('m').textContent = '없는 명함이거나 설계사가 링크를 끊었어요.';
+          return;
+        }
+        const o = { ...j, certs: (j.certs || []).map((x) => CN[x]).filter(Boolean) };
+        const [img, mark] = await Promise.all([
+          pic(j.img && 'data:image/jpeg;base64,' + j.img),
+          pic('mark.png'),
+          document.fonts.load('700 30px SUIT', '가').catch(() => {}),
+        ]);
+        vcDraw($('c').getContext('2d'), o, img, mark);
+        $('c').setAttribute(
+          'aria-label',
+          [o.co, o.dept, o.n, o.pos, ...o.certs, o.intro, o.ph, o.tel, o.em].filter(Boolean).join(', '),
+        );
+        document.title = `${o.n} 명함 · ${o.co}`;
+        const t = (v) => v.replace(/[^\d+]/g, '');
+        [
+          [o.ph || o.tel, '전화', 'tel:'],
+          [o.ph, '문자', 'sms:'],
+          [o.em, '이메일', 'mailto:'],
+        ].forEach(([v, n, h]) => {
+          if (v) {
+            const a = document.createElement('a');
+            a.href = h + (h === 'mailto:' ? encodeURIComponent(v).replace('%40', '@') : t(v));
+            a.textContent = n;
+            $('g').appendChild(a);
+          }
+        });
+        $('s').onclick = () => save(o, img);
+        $('n').hidden = !o.certs.length;
+        $('m').hidden = true;
+        $('v').hidden = false;
+      })();
+    </script>
+  </body>
+</html>
