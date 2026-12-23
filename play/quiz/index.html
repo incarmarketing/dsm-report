@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <meta name="robots" content="noindex,nofollow" />
     <meta name="referrer" content="no-referrer" />
-    <title>보험 상식 OX 퀴즈</title>
+    <title>상식 OX 퀴즈</title>
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="보험 상식 OX 퀴즈" />
+    <meta property="og:title" content="상식 OX 퀴즈" />
     <meta property="og:description" content="다섯 문제, 몇 개나 맞힐까?" />
     <meta property="og:image" content="https://incarmarketing.github.io/dsm-report/play/img/og-quiz.jpg" />
     <meta property="og:image:width" content="1200" />
@@ -383,11 +383,10 @@
     <script>
       /*
  * 고객용 콘텐츠 내용. 화면은 index.html, 그림은 design/karong/play.py
- * 보험 상식의 수치는 바뀔 수 있으니 고칠 때 출처(src)를 다시 확인한다. 마지막 확인 2026-12-23
  */
 const PLAY = {
   money: { img: 'money', t: '돈 쓰는 성격 테스트', s: '나는 어떤 돈 성격일까?', m: '12문항 · 1분', go: '시작하기' },
-  quiz: { img: 'quiz', t: '보험 상식 OX 퀴즈', s: '다섯 문제, 몇 개나 맞힐까?', m: '5문제 · 1분', go: '도전하기' },
+  quiz: { img: 'quiz', t: '상식 OX 퀴즈', s: '다섯 문제, 몇 개나 맞힐까?', m: '5문제 · 1분', go: '도전하기' },
 };
 // 네 가지 기준. [왼쪽 글자, 오른쪽 글자, 왼쪽 이름, 오른쪽 이름]
 const AX = [
@@ -542,86 +541,90 @@ const TY = {
     '걱정을 혼자 다 짊어지기',
   ],
 };
-// OX 문제. [문장, 답(1=O), 풀이, 출처]
+// 상식 OX 문제. [문장, 답(1=O), 풀이]. 시간이 지나도 바뀌지 않는 것만 넣는다(기록·순위·법·가격은 넣지 않음)
 const OX = [
   [
-    '보험에 가입한 뒤 마음이 바뀌면 특별한 이유가 없어도 취소할 수 있다',
+    '바나나는 나무가 아니라 풀에서 열린다',
     1,
-    '보험증권을 받은 날부터 15일, 청약한 날부터 30일 안에는 이유 없이 청약을 거둬들일 수 있어요. 건강진단을 받고 든 보험이나 90일 이내 짧은 보험은 빠져요.',
-    '금융소비자보호법 제46조, 생명보험 표준약관',
+    '줄기처럼 보이는 부분은 잎이 겹겹이 말린 거예요. 바나나는 세계에서 손꼽히게 큰 풀이랍니다.',
   ],
+  ['문어의 심장은 세 개다', 1, '두 개는 아가미로, 한 개는 온몸으로 피를 보내요. 피 색깔도 파란색이에요.'],
+  ['북극곰은 털도 피부도 하얗다', 0, '피부는 검은색이에요. 털은 속이 빈 투명한 털인데 빛을 받아 하얗게 보여요.'],
+  ['만리장성은 달에서도 맨눈으로 보인다', 0, '길이는 길지만 폭이 좁아서 달에서는 보이지 않아요. 널리 퍼진 오해예요.'],
   [
-    '아팠던 적이 있다고 설계사에게 말로 전했다면 보험사에 알린 것으로 인정된다',
-    0,
-    '말로만 전한 것은 효력이 없어요. 청약서의 질문에 직접 사실대로 적어야 나중에 보험금을 받을 때 문제가 없어요.',
-    '금융감독원 소비자 유의사항',
-  ],
-  [
-    '실손보험을 두 개 들면 병원비를 두 배로 받는다',
-    0,
-    '실손보험은 실제로 쓴 병원비 안에서 나눠서 줘요. 두 개여도 쓴 돈보다 많이 받을 수 없어요.',
-    '금융감독원 소비자 유의사항',
-  ],
-  [
-    '암 진단비처럼 금액이 정해진 보장은 여러 보험에 들어 있으면 각각 받을 수 있다',
+    '꿀은 잘 밀봉해 두면 아주 오래 두어도 쉽게 상하지 않는다',
     1,
-    '진단비나 입원 일당처럼 금액을 정해 둔 보장은 계약마다 따로 나와요. 쓴 만큼 나눠 주는 실손보험과 다른 점이에요.',
-    '금융감독원 소비자 유의사항',
+    '물기가 적고 당분이 많아 세균이 살기 어려워요. 하얗게 굳어도 상한 게 아니에요.',
   ],
   [
-    '보험사가 문을 닫으면 내 돈은 전혀 보호받지 못한다',
+    '번개는 같은 곳에 두 번 치지 않는다',
     0,
-    '보험도 예금처럼 보호돼요. 해약환급금 등을 보험사마다 한 사람당 1억 원까지 보호하고, 변액보험의 투자 부분처럼 빠지는 것도 있어요.',
-    '금융위원회, 2025년 9월부터 1억 원',
+    '높은 건물에는 한 해에도 여러 번 번개가 쳐요. 그래서 피뢰침이 꼭 필요해요.',
   ],
   [
-    '보험료를 한 번이라도 못 내면 그날 바로 보험이 사라진다',
-    0,
-    '보험사는 먼저 14일 이상 기간을 주고 내 달라고 알려야 해요(1년 미만 보험은 7일). 그때까지 안 내면 그다음 날 해지돼요.',
-    '보험 표준약관',
-  ],
-  [
-    '끊긴 보험을 되살리면 끊겨 있던 동안의 사고도 보장된다',
-    0,
-    '보험을 되살려도 끊겨 있던 동안 생긴 일은 보장되지 않아요. 되살릴 때는 건강 상태도 다시 알려야 해요.',
-    '보험연구원, 금융감독원 유의사항',
-  ],
-  [
-    '같은 회사에 다녀도 하는 일이 크게 바뀌면 상해보험 회사에 알려야 한다',
+    '금성에서는 하루가 1년보다 길다',
     1,
-    '사무직에서 현장직으로 바뀐 경우처럼 위험이 달라지면 알려야 해요. 알리지 않으면 보험금이 줄거나 계약이 해지될 수 있어요.',
-    '금융감독원 소비자 유의사항',
+    '금성은 아주 천천히 돌아요. 한 바퀴 스스로 도는 데 약 243일, 태양을 도는 데 약 225일이 걸려요.',
   ],
+  ['금붕어의 기억력은 3초다', 0, '금붕어는 몇 달 전에 배운 것도 기억해요. 먹이 주는 시간도 알아챈답니다.'],
+  ['사람은 평생 뇌의 10퍼센트만 쓴다', 0, '우리는 뇌의 거의 모든 부분을 쓰고 있어요. 잠잘 때도 뇌는 바쁘게 일해요.'],
   [
-    '암보험은 보통 가입한 다음 날부터 암 진단비를 받을 수 있다',
-    0,
-    '암보험은 대부분 가입하고 90일이 지난 다음 날부터 보장이 시작돼요. 정확한 날짜는 내 보험 약관에서 확인할 수 있어요.',
-    '금융감독원 소비자 유의사항',
-  ],
-  [
-    '약관을 받지 못했거나 중요한 설명을 듣지 못했다면 3개월 안에 계약을 취소할 수 있다',
+    '훈민정음 해례본은 유네스코 세계기록유산이다',
     1,
-    '계약이 성립한 날부터 3개월 안에 취소할 수 있고, 낸 보험료도 돌려받아요. 청약서에 직접 서명하지 않은 경우도 해당돼요.',
-    '생명보험 표준약관 제18조',
+    '1997년에 세계기록유산이 됐어요. 한글을 만든 까닭과 원리가 담긴 책이에요.',
   ],
+  ['에펠탑은 여름에 키가 조금 커진다', 1, '쇠는 더우면 늘어나요. 여름에는 10센티미터 넘게 커지기도 해요.'],
+  ['낙타의 혹에는 물이 들어 있다', 0, '물이 아니라 지방이 들어 있어요. 먹을 것이 없을 때 이 지방을 꺼내 써요.'],
+  ['박쥐는 앞을 전혀 보지 못한다', 0, '박쥐도 눈으로 볼 수 있어요. 어두운 곳에서는 소리를 함께 써서 길을 찾아요.'],
   [
-    '보험금은 10년이 지나도 언제든 청구할 수 있다',
-    0,
-    '보험금을 청구할 권리는 3년이 지나면 사라져요. 깜빡한 병원비가 있다면 3년이 되기 전에 챙기세요.',
-    '상법 제662조',
-  ],
-  [
-    '실손보험은 종이 서류 없이 휴대폰 앱으로 청구할 수 있는 병원이 있다',
+    '땅콩은 나무가 아니라 땅속에서 자란다',
     1,
-    '"실손24"와 연결된 병원과 약국에서는 서류를 떼지 않고 앱으로 청구할 수 있어요. 연결된 곳이 계속 늘고 있어요.',
-    '금융위원회 실손24',
+    '이름 그대로 땅속에서 여무는 콩이에요. 꽃은 땅 위에서 피고 열매는 땅속에서 자라요.',
   ],
+  [
+    '야생 펭귄은 북극에서 북극곰과 함께 산다',
+    0,
+    '펭귄은 거의 모두 지구 남쪽에 살고 북극곰은 북극에 살아요. 자연에서는 만날 일이 없어요.',
+  ],
+  [
+    '타조는 무서우면 머리를 모래에 파묻는다',
+    0,
+    '땅에 만든 둥지의 알을 돌보려고 고개를 숙인 모습이 그렇게 보인 거예요. 실제로는 아주 빠르게 달아나요.',
+  ],
+  ['남한에서 가장 긴 강은 한강이다', 0, '낙동강이 더 길어요. 강원도에서 시작해 부산 바다까지 약 510킬로미터를 흘러요.'],
+  [
+    '딸기 겉에 박힌 씨 같은 것이 사실은 열매다',
+    1,
+    '깨알 같은 하나하나가 열매예요. 우리가 먹는 빨간 부분은 꽃받침이 자란 거예요.',
+  ],
+  [
+    '소리는 공기보다 물속에서 더 빨리 간다',
+    1,
+    '물속에서는 공기보다 네 배쯤 빨라요. 그래서 고래는 아주 멀리 있는 친구와도 소리로 이야기해요.',
+  ],
+  [
+    '지구에서 가장 넓은 사막은 사하라 사막이다',
+    0,
+    '비나 눈이 아주 적게 오는 곳을 모두 사막이라고 해요. 가장 넓은 사막은 남극이에요.',
+  ],
+  [
+    '고양이는 단맛을 느끼지 못한다',
+    1,
+    '고양이의 혀에는 단맛을 느끼는 부분이 없어요. 케이크를 탐낸다면 기름진 냄새 때문일 거예요.',
+  ],
+  ['달팽이는 이빨이 없다', 0, '달팽이 혀에는 아주 작은 이빨이 수천 개 넘게 있어요. 이걸로 잎을 갉아 먹어요.'],
+  [
+    '토마토는 식물로 따지면 열매다',
+    1,
+    '꽃이 진 자리에 씨를 품고 자라니 열매가 맞아요. 다만 요리할 때는 채소로 대접받아요.',
+  ],
+  ['한라산은 남한에서 가장 높은 산이다', 1, '높이가 약 1,947미터예요. 두 번째는 지리산으로 약 1,915미터예요.'],
 ];
 // 맞힌 수에 따른 결과 [최소 개수, 이름, 한마디]
 const LV = [
-  [5, '보험 박사님', '설계사만큼 잘 아시네요! 주변에도 알려 주세요.'],
-  [3, '보험 우등생', '꼭 필요한 건 다 알고 계세요. 틀린 것만 살짝 챙겨 보세요.'],
-  [0, '보험 새내기', '헷갈리는 게 당연해요. 오늘 다섯 가지를 새로 알게 됐네요!'],
+  [5, '걸어 다니는 백과사전', '모르는 게 없으시네요! 주변에 자랑해 보세요.'],
+  [3, '상식 우등생', '이 정도면 어디서든 이야기꾼이에요.'],
+  [0, '호기심 새싹', '오늘 새로 알게 된 게 많네요. 한 번 더 도전해 볼까요?'],
 ];
 
       const T = 'quiz';
@@ -681,14 +684,14 @@ const LV = [
             `${bar(i + 1, QS.length)}<div class="q"><h1 tabindex="-1">${t}</h1><div style="padding-top:28px"><button class="o" data-a="pick" data-v="0">${a}</button><button class="o" data-a="pick" data-v="1">${b}</button></div></div>`,
           );
         }
-        const [t, a, why, src] = qs[i];
+        const [t, a, why] = qs[i];
         const m = an[i];
         const d = m !== undefined;
         const c = (n) => (!d ? '' : n === a ? 'y' : 'n');
         show(
           `${bar(i + 1, qs.length)}<div class="q"><h1 tabindex="-1" style="${d ? 'margin-top:3vh' : ''}">${t}</h1><div style="padding-top:28px"><div class="ox" ${d ? 'data-d' : ''}><button class="${c(1)}" data-a="ox" data-v="1" aria-label="맞아요 O" ${d ? 'disabled' : ''}>${svg(O)}</button><button class="${c(0)}" data-a="ox" data-v="0" aria-label="아니에요 X" ${d ? 'disabled' : ''}>${svg(X)}</button></div>${
             d
-              ? `<div class="card" role="status"><span class="tg ${m === a ? '' : 'x'}">${m === a ? '정답이에요!' : '아쉬워요'}</span><p style="margin-top:10px;font-size:17px"><b>답은 ${a ? 'O' : 'X'}</b></p><p style="margin-top:4px">${why}</p><p class="sm sub" style="margin-top:10px">출처: ${src}</p></div><button class="b" style="margin-top:14px" data-a="next">${i + 1 < qs.length ? '다음 문제' : '결과 보기'}</button>`
+              ? `<div class="card" role="status"><span class="tg ${m === a ? '' : 'x'}">${m === a ? '정답이에요!' : '아쉬워요'}</span><p style="margin-top:10px;font-size:17px"><b>답은 ${a ? 'O' : 'X'}</b></p><p style="margin-top:4px">${why}</p></div><button class="b" style="margin-top:14px" data-a="next">${i + 1 < qs.length ? '다음 문제' : '결과 보기'}</button>`
               : ''
           }</div></div>`,
         );
@@ -700,7 +703,7 @@ const LV = [
         }
         const p = fa.ph.replace(/[^\d+]/g, '');
         const sep = /iPhone|iPad|Macintosh/.test(navigator.userAgent) ? '&' : '?';
-        return `<div class="card"><div class="fa">${fa.img ? `<img src="data:image/jpeg;base64,${esc(fa.img)}" alt="">` : `<span class="p">${esc(fa.n.slice(0, 1))}</span>`}<div><b>${esc(fa.n)} 설계사</b><div class="sm sub">${esc([fa.co, fa.dept].filter(Boolean).join(' · '))}</div></div></div><p style="margin-bottom:14px">${h}</p><a class="b" href="sms:${p}${sep}body=${encodeURIComponent(b)}">${T === 'money' ? '결과 문자로 보내기' : '문자로 물어보기'}</a><div class="g"><a class="b w" style="background:#eef2ff" href="tel:${p}">전화</a><a class="b w" style="background:#eef2ff" href="../../card/?k=${k}">명함 보기</a></div><p class="sm sub c" style="margin-top:12px">누르면 내 문자 앱이 열려요. 직접 보내기 전에는 전달되지 않아요.</p></div>`;
+        return `<div class="card"><div class="fa">${fa.img ? `<img src="data:image/jpeg;base64,${esc(fa.img)}" alt="">` : `<span class="p">${esc(fa.n.slice(0, 1))}</span>`}<div><b>${esc(fa.n)} 설계사</b><div class="sm sub">${esc([fa.co, fa.dept].filter(Boolean).join(' · '))}</div></div></div><p style="margin-bottom:14px">${h}</p><a class="b" href="sms:${p}${sep}body=${encodeURIComponent(b)}">결과 문자로 보내기</a><div class="g"><a class="b w" style="background:#eef2ff" href="tel:${p}">전화</a><a class="b w" style="background:#eef2ff" href="../../card/?k=${k}">명함 보기</a></div><p class="sm sub c" style="margin-top:12px">누르면 내 문자 앱이 열려요. 직접 보내기 전에는 전달되지 않아요.</p></div>`;
       };
       const foot = (n) =>
         `<button class="b w" style="margin-top:14px" data-a="share">친구에게 보내기</button><button class="lnk" data-a="home">다시 하기</button><p class="c sub sm">${n}</p>`;
@@ -710,8 +713,8 @@ const LV = [
           const l = LV.find((x) => n >= x[0]);
           const bad = qs.filter((x, j) => an[j] !== x[1]);
           show(`<div class="in"><div class="c" style="padding-top:2vh"><span class="fr">${qs.length}문제 중 ${n}개 정답</span></div>${img(n >= 3 ? 'star' : 'book', 'im pop')}<div class="c"><h1 tabindex="-1">${l[1]}</h1><p class="sub" style="margin-top:8px;font-size:17px">${l[2]}</p></div></div>
-${bad.length ? `<div class="card"><b style="font-size:17px">다시 보면 좋은 것</b><div style="margin-top:14px">${bad.map((x) => `<div class="rs"><b>${x[0]}</b><p style="margin-top:6px"><span class="tg ${x[1] ? '' : 'x'}">${x[1] ? 'O' : 'X'}</span> ${x[2]}</p></div>`).join('')}</div></div>` : ''}
-${card('내 보험은 어떤지 궁금하면 편하게 물어보세요.', `안녕하세요. 보험 상식 퀴즈에서 ${n}개 맞혔어요. 궁금한 게 있어서 연락드려요.`)}${foot('일반적인 안내예요. 가입한 상품에 따라 다를 수 있으니 약관을 확인하세요. 2026년 12월 기준')}`);
+${bad.length ? `<div class="card"><b style="font-size:17px">새로 알게 된 것</b><div style="margin-top:14px">${bad.map((x) => `<div class="rs"><b>${x[0]}</b><p style="margin-top:6px"><span class="tg ${x[1] ? '' : 'x'}">${x[1] ? 'O' : 'X'}</span> ${x[2]}</p></div>`).join('')}</div></div>` : ''}
+${card('몇 개 맞혔는지 알려 주면 반가워할 거예요.', `상식 OX 퀴즈 풀어봤어요. ${qs.length}개 중에 ${n}개 맞혔어요!`)}${foot('재미로 푸는 상식 퀴즈예요. 다시 하면 새로운 문제가 나와요.')}`);
           return;
         }
         const s = AX.map((_, a) => QS.reduce((t, x, j) => t + (x[0] === a && !an[j] ? 1 : 0), 0));
@@ -739,6 +742,7 @@ ${card('결과를 알려 주면 이야기 나누기 좋아요.', `돈 쓰는 성
           i = 0;
           an = [];
           qs = [...OX.keys()]
+            .filter((n) => !qs.includes(OX[n])) // 방금 푼 문제는 빼고
             .map((n) => [Math.random(), n])
             .sort((a, b) => a[0] - b[0])
             .slice(0, 5)
@@ -779,7 +783,7 @@ ${card('결과를 알려 주면 이야기 나누기 좋아요.', `돈 쓰는 성
         },
         async share() {
           const url = location.origin + location.pathname + (k ? '?k=' + k : '');
-          const t = T === 'money' ? `나는 '${end.n}' 나왔어. 너는 뭐야?` : '보험 상식 OX 퀴즈, 몇 개 맞힐 수 있어?';
+          const t = T === 'money' ? `나는 '${end.n}' 나왔어. 너는 뭐야?` : '상식 OX 퀴즈, 몇 개 맞힐 수 있어?';
           if (navigator.share) {
             return navigator.share({ title: P.t, text: t, url }).catch(() => {});
           }
