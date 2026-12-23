@@ -1,0 +1,4 @@
+DSM 프로필 사진의 사람 오려 내기에 쓰는 파일. 휴대폰이 처음 한 번 내려받아 휴대폰 안에서만 실행한다.
+
+modnet-f16.onnx : MODNet photographic portrait matting (https://github.com/ZHKKKe/MODNet), Apache License 2.0. 가중치를 16비트로 줄임
+ort.js, ort-wasm-simd.wasm : ONNX Runtime Web 1.17.3 (https://github.com/microsoft/onnxruntime), MIT License, Copyright (c) Microsoft Corporation
