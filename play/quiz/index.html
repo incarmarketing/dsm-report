@@ -12,7 +12,7 @@
     <meta property="og:image" content="https://incarmarketing.github.io/dsm-report/play/img/og-quiz.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta name="theme-color" content="#d9e4ff" />
+    <meta name="theme-color" content="#fbe6f5" />
     <style>
       @font-face {
         font-family: SUIT;
@@ -34,7 +34,7 @@
           'Apple SD Gothic Neo',
           'Malgun Gothic',
           sans-serif;
-        background: linear-gradient(165deg, #d3e1ff, #ebe6ff 48%, #f3f4fb) fixed;
+        background: linear-gradient(180deg, #fbe6f5 0, #fbe6f5 46%, #f6f7fc) fixed;
         color: #15171c;
         min-height: 100vh;
         line-height: 1.5;
@@ -132,6 +132,46 @@
       }
       .push {
         margin-top: auto;
+        padding-top: 20px;
+      }
+      /* 첫 화면. 앱의 넘기는 카드를 화면 가득 펼친 모양 */
+      .hh {
+        margin-top: clamp(18px, 4vh, 44px);
+      }
+      .hh p {
+        font-size: 17px;
+        color: #535b72;
+      }
+      .hh h1 {
+        margin-top: 4px;
+        font-size: clamp(31px, 9.2vw, 46px);
+        line-height: 1.24;
+        letter-spacing: -0.03em;
+      }
+      .ob {
+        position: relative;
+        width: min(78%, 330px, 40vh);
+        margin: auto;
+      }
+      .ob::after {
+        content: '';
+        position: absolute;
+        left: 14%;
+        right: 14%;
+        bottom: -10px;
+        height: 18px;
+        border-radius: 50%;
+        background: radial-gradient(closest-side, rgba(39, 57, 140, 0.26), transparent);
+      }
+      .ob img {
+        position: relative;
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      .hs {
+        margin-bottom: 16px;
+        text-align: center;
       }
       .g {
         display: flex;
@@ -345,7 +385,7 @@
         margin-top: 12px;
       }
       .mo img {
-        width: 78px;
+        width: 60px;
         height: auto;
         margin-right: 12px;
       }
@@ -2243,6 +2283,8 @@ Object.assign(REF, {
       };
       const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
       const img = (n, c = 'im') => `<img class="${c}" src="../img/${n}.webp" alt="" width="720" height="576">`;
+      // 넘기는 카드와 같은 물건 그림
+      const obj = (x, c = '') => `<img class="${c}" src="../img/o-${x}.webp" alt="" width="352" height="352">`;
       const O = '<circle cx="12" cy="12" r="8" fill="none" stroke="#5f7df0" stroke-width="4.4"/>';
       const X =
         '<path d="M5.5 5.5l13 13m0-13l-13 13" fill="none" stroke="#f083a6" stroke-width="4.6" stroke-linecap="round"/>';
@@ -2278,9 +2320,9 @@ Object.assign(REF, {
       };
       const sent = () => (fa ? `${fa.n} 설계사가 보냈어요` : '인카금융서비스');
       const home = () =>
-        show(`<div class="home in"><div class="c" style="padding-top:2vh"><span class="fr" id="fr">${esc(sent())}</span></div>${img(P.img, 'im pop')}
-<div class="c"><h1 tabindex="-1">${P.t}</h1><p class="sub" style="margin-top:8px;font-size:17px">${P.s}</p>${P.b ? `<p class="sm" style="margin-top:12px;color:#27398c;font-weight:600">${P.b}</p>` : ''}</div>
-<div class="push" style="padding-top:24px"><button class="b" data-a="go">${P.go}</button><p class="c sub sm" style="margin-top:14px">${P.m} · 고른 답은 저장되지 않아요</p></div></div>`);
+        show(`<div class="home in"><div><span class="fr" id="fr">${esc(sent())}</span></div>
+<div class="hh"><p>${P.t}</p><h1 tabindex="-1">다섯 문제<br>몇 개나 맞힐까?</h1></div><div class="ob pop">${obj(T)}</div>
+<div class="push">${P.b ? `<p class="sub hs">${P.b}</p>` : ''}<button class="b" data-a="go">${P.go}</button><p class="c sub sm" style="margin-top:14px">${P.m} · 고른 답은 저장되지 않아요</p></div></div>`);
       const BK =
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
       const bar = (n, all) =>
@@ -2355,7 +2397,7 @@ Object.assign(REF, {
         return o
           .map(
             (x) =>
-              `<a class="mo" ${app ? `data-m="${x}"` : ''} href="../${x}/${k ? '?k=' + k + (pre ? '&p=1' : '') : ''}">${img(PLAY[x].img, '')}<span><b>${PLAY[x].t}</b><small>${PLAY[x].m}</small></span></a>`,
+              `<a class="mo" ${app ? `data-m="${x}"` : ''} href="../${x}/${k ? '?k=' + k + (pre ? '&p=1' : '') : ''}">${obj(x)}<span><b>${PLAY[x].t}</b><small>${PLAY[x].m}</small></span></a>`,
           )
           .join('');
       };
