@@ -105,6 +105,7 @@
         <canvas id="c" width="1080" height="1350" role="img"></canvas>
         <div class="g" id="g"></div>
         <button class="s" id="s">연락처에 저장</button>
+        <p id="h" role="status" hidden>받은 연락처를 열고 '저장'을 누르면 끝나요</p>
         <p id="n">인증·자격은 설계사 본인이 등록한 내용입니다.</p>
       </div>
     </main>
@@ -118,7 +119,7 @@ const VCW = 1080;
 const VCH = 1350;
 // 바탕 [이름, 미리 보기 색, 어두운 바탕인지, 바탕 위·아래 색, 인물 뒤 장식의 위·아래 색]
 const VCS = {
-  photo: ['사진 크게', 'linear-gradient(180deg,#8fa6dd 35%,#16225c)', 1],
+  photo: ['가운데 크게', 'linear-gradient(180deg,#8fa6dd 35%,#16225c)', 1],
   navy: ['남색', 'linear-gradient(135deg,#1b2b75,#4a69d8)', 1, '#17246a', '#2a419f', '#7f9af8', '#3a55cc'],
   blue: ['파랑', 'linear-gradient(135deg,#3f5bd0,#6d8cf6)', 1, '#3a55c8', '#5a78ec', '#a9c0ff', '#6f8ef8'],
   ink: ['먹색', 'linear-gradient(135deg,#1b1e29,#3a4154)', 1, '#191c26', '#333a4c', '#67718f', '#3d455c'],
@@ -128,34 +129,30 @@ const VCS = {
   lilac: ['연보라', 'linear-gradient(135deg,#f0ecff,#cfc4fb)', 0, '#f1edff', '#d8cffc', '#ffffff', '#e9e3ff'],
   sand: ['모래색', 'linear-gradient(135deg,#f8f4ed,#e3d7c4)', 0, '#f9f5ee', '#eae0d0', '#ffffff', '#e2d3bb'],
 };
-// 인물 뒤 장식
+// 인물 뒤 장식. 동그라미, 아치, 네모처럼 인물을 가두는 모양은 액자로 보여 두지 않는다(예전에 고른 값은 은은한 빛으로 그린다)
 const VCK = {
   none: '없음',
   glow: '은은한 빛',
-  disc: '동그라미',
-  ring: '둥근 선',
-  arch: '아치',
-  half: '세로 면',
   slab: '사선 면',
 };
 /* 골라 쓰는 디자인 모음(레퍼런스) [이름, 바탕, 인물 뒤 장식, 무늬]. 고른 뒤 바탕, 장식, 무늬를 따로 바꿀 수 있다 */
 const VRF = [
   ['남색 빛', 'navy', 'glow', 'none'],
-  ['남색 동그라미', 'navy', 'disc', 'none'],
+  ['남색 둥근 원', 'navy', 'glow', 'arc'],
   ['남색 조각', 'navy', 'slab', 'poly'],
-  ['흰색 세로 면', 'white', 'half', 'none'],
-  ['흰색 동그라미', 'white', 'disc', 'none'],
-  ['흰색 아치', 'white', 'arch', 'line'],
-  ['파랑 아치', 'blue', 'arch', 'none'],
+  ['흰색', 'white', 'glow', 'none'],
+  ['흰색 조각', 'white', 'glow', 'poly'],
+  ['흰색 물결', 'white', 'glow', 'wave'],
+  ['파랑 빛', 'blue', 'glow', 'none'],
   ['파랑 빛줄기', 'blue', 'glow', 'ray'],
-  ['먹색 선', 'ink', 'ring', 'none'],
+  ['먹색 빛', 'ink', 'glow', 'none'],
   ['먹색 사선', 'ink', 'slab', 'none'],
   ['오로라', 'aurora', 'glow', 'none'],
-  ['오로라 물결', 'aurora', 'disc', 'wave'],
-  ['하늘 동그라미', 'sky', 'disc', 'arc'],
-  ['연보라 아치', 'lilac', 'arch', 'none'],
+  ['오로라 물결', 'aurora', 'glow', 'wave'],
+  ['하늘 둥근 원', 'sky', 'glow', 'arc'],
+  ['연보라 빛줄기', 'lilac', 'glow', 'ray'],
   ['모래색 사선', 'sand', 'slab', 'none'],
-  ['사진 크게', 'photo', '', ''],
+  ['가운데 크게', 'photo', '', ''],
 ];
 /*
  * 배경 무늬. 프로필 사진 배경과 디지털 명함이 같이 쓴다. 바탕색을 밝히거나 어둡게만 해서 어느 색에나 어울린다.
@@ -321,14 +318,13 @@ const vcPat = (x, W, H, k, dark, lv) => {
   }
   x.restore();
 };
-// 사진 모양, 인증 자리, 인증 모양
-const VCF = { box: '둥근 네모', round: '동그라미', slant: '사선' };
+// 인증 자리, 인증 모양
 const VCC = { mid: '이름 아래', foot: '맨 아래' };
 const VCB = { logo: '인증 로고', fill: '채움', line: '테두리', text: '글자만', list: '한 줄씩' };
 /*
  * 회사 로고와 코스닥 상장법인 로고. 그림은 web/vendor/logo(build.py가 VLG로 넣음), 원본은 회사가 준 공식 파일.
  * 자리는 손으로 옮기지 않고 vcLogo가 계산한다: 두 로고의 가운데 높이를 맞추고, 칸을 넘으면 같은 비율로 함께 줄인다.
- * 코스닥 로고는 언제나 원래 색 그대로 쓴다. 어두운 디자인(남색, 사진 크게)에서는 빨강과 회색이 묻히므로
+ * 코스닥 로고는 언제나 원래 색 그대로 쓴다. 어두운 디자인(남색, 가운데 크게)에서는 빨강과 회색이 묻히므로
  * 명함 맨 위를 흰 띠(BAND)로 비우고, 회사 로고도 원래 색으로 그 위에 함께 놓는다. 띠만큼 사진은 아래로 내린다.
  * 흰 띠가 싫으면 띠 없이 'KOSDAQ 상장법인' 글자를 흰색으로 쓴다(공식 로고는 색을 바꾸지 않는다).
  * 코스닥 로고가 없는 어두운 명함은 띠 없이 회사 로고를 흰색으로 쓴다
@@ -378,6 +374,7 @@ const vcTint = (i, c) => {
 };
 /*
  * x 캔버스, o {n 이름, pos, co, dept, ph, tel, em, intro, certs[], st, look 꾸미기}, img 얼굴 사진(배경 있음), cut 배경을 지운 인물
+ * 인물은 언제나 바탕 위에 바로 얹는다. 네모나 동그라미 칸에 넣지 않는다. cut이 없으면 사진의 가장자리를 바탕에 녹인다
  */
 const vcDraw = (x, o, img, cut) => {
   const W = VCW;
@@ -385,7 +382,8 @@ const vcDraw = (x, o, img, cut) => {
   const P = 84;
   const F_ = 'SUIT,sans-serif';
   const ok = (i) => i && i.complete && i.naturalWidth;
-  const st = o.st === 'photo' && !ok(img) ? 'navy' : VCS[o.st] ? o.st : 'navy';
+  const pic = ok(cut) ? cut : ok(img) ? img : null;
+  const st = o.st === 'photo' && !pic ? 'navy' : VCS[o.st] ? o.st : 'navy';
   const L_ = o.look || {};
   const dark = !!VCS[st][2];
   const kt = L_.kq === 'kr' && dark && L_.kb !== 'band'; // 코스닥을 글자로
@@ -443,8 +441,9 @@ const vcDraw = (x, o, img, cut) => {
   x.clearRect(0, 0, W, H);
   // 바탕
   if (st === 'photo') {
-    x.fillStyle = '#121c56';
+    x.fillStyle = lin(0, H, '#4a64b8', '#121c56');
     x.fillRect(0, 0, W, H);
+    glow(W / 2, 430, 640, '150,176,240');
   } else if (st === 'aurora') {
     x.fillStyle = lin(0, H, '#cfe0ff', '#efe3ff', W);
     x.fillRect(0, 0, W, H);
@@ -458,10 +457,8 @@ const vcDraw = (x, o, img, cut) => {
   if (st !== 'photo') {
     vcPat(x, W, H, L_.pat, dark, L_.lv === '2' ? 2 : 1);
   }
-  const per = st !== 'photo' && ok(cut); // 배경을 지운 인물을 얹는다
-  const face = st !== 'photo' && !per && ok(img);
+  const per = st !== 'photo' && pic; // 인물은 오른쪽, 이름은 왼쪽
   const bk = VCK[L_.bk] ? L_.bk : 'glow';
-  const fr = VCF[L_.fr] ? L_.fr : 'box';
   const at = VCC[L_.cp] ? L_.cp : 'mid';
   // 로고가 있는 인증은 로고로, 나머지는 글자로
   const want = VCB[L_.cs] ? L_.cs : 'logo';
@@ -532,7 +529,7 @@ const vcDraw = (x, o, img, cut) => {
   };
   /*
    * 배치. 글 덩어리(높이 h, 위 간격 g, 그리기 d)를 차례로 쌓아 전체 높이를 먼저 재고, 남는 자리를 사진에 준다.
-   * 글이 얼굴을 덮지 않는다: '사진 크게'는 사진 아래에 글, 나머지는 사진 왼쪽에 이름을 나란히 놓는다
+   * 글이 얼굴을 덮지 않는다: '가운데 크게'는 사진 아래에 글, 나머지는 사진 왼쪽에 이름을 나란히 놓는다
    */
   const wrap = (t, s, w, m) => {
     font(s, w);
@@ -576,7 +573,7 @@ const vcDraw = (x, o, img, cut) => {
   };
   const cR = cs.length ? rowsOf((photo || per) && !foot ? M : M - eX) : [];
   const cH = cR.length ? (cR.length - 1) * LHT + 58 : 0;
-  const side = (photo || per) && em.length && !foot; // 로고를 이름 곁에(사진 크게는 오른쪽, 인물은 아래)
+  const side = (photo || per) && em.length && !foot; // 로고를 이름 곁에(가운데 크게는 오른쪽, 인물은 아래)
   const bCert = ((em.length && !side) || cs.length) && {
     g: 34,
     h: Math.max(em.length && !side ? EH : 0, cH),
@@ -633,34 +630,11 @@ const vcDraw = (x, o, img, cut) => {
       });
     },
   };
-  const L = [
-    ...(face || per ? [] : [bHead(0, photo ? 100 : 124)]),
-    bIntro,
-    !foot && bCert,
-    bRows,
-    foot && bCert,
-  ].filter(Boolean);
+  const L = [...(per ? [] : [bHead(0, photo ? 100 : 124)]), bIntro, !foot && bCert, bRows, foot && bCert].filter(
+    Boolean,
+  );
   const hs = L.reduce((a, b, i) => a + b.h + (i ? b.g : 0), 0);
   const top = H - 68 - hs; // 글이 시작하는 높이
-  if (photo) {
-    // 사진은 글 위까지만. 아래 끝은 바탕색으로 부드럽게 잇는다
-    const ph = top - 34 - band;
-    const up = band ? 90 : 0; // 흰 띠가 있으면 머리 위 빈 곳만큼 올린다
-    const z = Math.max(1, (ph + up) / H);
-    x.save();
-    x.imageSmoothingQuality = 'high';
-    x.beginPath();
-    x.rect(0, band, W, ph);
-    x.clip();
-    x.drawImage(img, (W - W * z) / 2, band - up, W * z, H * z);
-    x.fillStyle = lin(band + ph - 130, band + ph, 'rgba(18,28,86,0)', 'rgba(18,28,86,1)');
-    x.fillRect(0, band + ph - 130, W, 130);
-    if (!band) {
-      x.fillStyle = lin(0, 210, 'rgba(14,22,66,0.5)', 'rgba(14,22,66,0)');
-      x.fillRect(0, 0, W, 210);
-    }
-    x.restore();
-  }
   // 이름, 직책, 소속을 왼쪽에 세로로. 가운데 높이 my, 너비 cw. h2면 아래에 인증 로고
   const nameCol = (my, cw, zm, h2) => {
     const [n, zn] = fit(o.n, zm, 800, cw);
@@ -679,136 +653,120 @@ const vcDraw = (x, o, img, cut) => {
     });
     return b + 44;
   };
-  if (per) {
-    // 인물은 오른쪽에 크게, 아래 끝은 글 위에서 부드럽게 사라진다. 장식도 같은 층에 그려 함께 사라진다
+  if (pic) {
+    // 인물의 머리 끝과, 옆이 사진 끝에서 잘렸는지를 작은 그림에서 찾는다
+    const own = pic === cut;
+    let h0 = 0.1;
+    let hl = 0.28; // 머리의 왼쪽 끝(이름이 닿지 않게)
+    let tl = 1;
+    let tr = 1;
+    if (own) {
+      const s = document.createElement('canvas');
+      s.width = 64;
+      s.height = 80;
+      const q = s.getContext('2d');
+      q.drawImage(cut, 0, 0, 64, 80);
+      const a = q.getImageData(0, 0, 64, 80).data;
+      const on = (X, Y) => a[(Y * 64 + X) * 4 + 3] > 100;
+      const rs = [...Array(80).keys()];
+      const t = rs.findIndex((Y) => [...Array(64).keys()].filter((X) => on(X, Y)).length > 3);
+      h0 = Math.max(0, t) / 80;
+      const hx = rs
+        .slice(Math.max(0, t), Math.max(0, t) + 32)
+        .map((Y) => [...Array(64).keys()].findIndex((X) => on(X, Y)));
+      hl = Math.min(0.4, ...hx.filter((X) => X >= 0).map((X) => X / 64));
+      tl = rs.some((Y) => on(1, Y));
+      tr = rs.some((Y) => on(62, Y));
+    }
+    // 글 바로 위까지 크게. 장식과 인물을 한 층에 그려 아래 끝이 바탕에 함께 이어진다
     const yb = (L.length ? top : H - 68) + 30;
-    const y0 = band ? band + 20 : 168;
-    const pw = Math.min(800, Math.max(560, (yb - y0) / 1.13));
-    const cx = W - pw * 0.44;
-    const y = yb - pw * 1.25 + pw * 0.12;
+    const yt = band ? band + 46 : photo ? 176 : 164; // 머리 끝이 놓일 높이
+    const pw = photo
+      ? Math.min(900, (yb - yt) / ((0.74 - h0) * 1.25))
+      : Math.min(860, Math.max(560, (yb - yt) / (1.13 - h0 * 1.25)));
+    const cx = photo ? W / 2 : W - pw * 0.44;
+    const y = photo ? yt - h0 * pw * 1.25 : yb - pw * 1.13;
     const hy = y + pw * 0.36; // 얼굴 높이
     const c = document.createElement('canvas');
     c.width = W;
     c.height = H;
     const g = c.getContext('2d');
-    const [d1, d2] = [VCS[st][5], VCS[st][6]];
-    const G = (Y0, Y1) => {
-      const q = g.createLinearGradient(0, Y0, 0, Y1);
-      q.addColorStop(0, d1);
-      q.addColorStop(1, d2);
-      return q;
-    };
     g.imageSmoothingQuality = 'high';
-    if (bk === 'glow') {
-      const q = g.createRadialGradient(cx, hy, 0, cx, hy, pw * 0.8);
-      q.addColorStop(0, d1);
-      q.addColorStop(1, d1 + '00');
-      g.globalAlpha = 0.8;
-      g.fillStyle = q;
-      g.fillRect(0, band, W, H);
-      g.globalAlpha = 1;
-    } else if (bk === 'disc' || bk === 'ring') {
-      const R_ = pw * 0.45;
-      const Y = hy + pw * 0.1;
-      g.beginPath();
-      g.arc(cx, Y, R_, 0, 7);
-      if (bk === 'disc') {
-        g.fillStyle = G(Y - R_, Y + R_);
-        g.fill();
-      } else {
-        g.strokeStyle = d1;
-        g.lineWidth = 5;
-        g.stroke();
-        g.beginPath();
-        g.arc(cx, Y, R_ * 0.84, 0, 7);
-        g.globalAlpha = 0.45;
-        g.fillStyle = G(Y - R_, Y + R_);
-        g.fill();
+    if (!photo && bk !== 'none') {
+      const [d1, d2] = [VCS[st][5], VCS[st][6]];
+      if (bk === 'glow') {
+        const q = g.createRadialGradient(cx, hy, 0, cx, hy, pw * 0.8);
+        q.addColorStop(0, d1);
+        q.addColorStop(1, d1 + '00');
+        g.globalAlpha = 0.8;
+        g.fillStyle = q;
+        g.fillRect(0, band, W, H);
         g.globalAlpha = 1;
+      } else {
+        const q = g.createLinearGradient(0, band, 0, yb);
+        q.addColorStop(0, d1);
+        q.addColorStop(1, d2);
+        g.fillStyle = q;
+        g.beginPath();
+        g.moveTo(W * 0.68, band);
+        g.lineTo(W, band);
+        g.lineTo(W, yb);
+        g.lineTo(W * 0.46, yb);
+        g.fill();
       }
-    } else if (bk === 'arch') {
-      const R_ = pw * 0.4;
-      const Y = Math.max(y0 + R_, hy + pw * 0.02);
-      g.fillStyle = G(Y - R_, yb);
-      g.beginPath();
-      g.arc(cx, Y, R_, Math.PI, 0);
-      g.lineTo(cx + R_, yb);
-      g.lineTo(cx - R_, yb);
-      g.fill();
-    } else if (bk === 'half' || bk === 'slab') {
-      g.fillStyle = G(band, yb);
-      g.beginPath();
-      g.moveTo(bk === 'half' ? W * 0.56 : W * 0.68, band);
-      g.lineTo(W, band);
-      g.lineTo(W, yb);
-      g.lineTo(bk === 'half' ? W * 0.56 : W * 0.46, yb);
-      g.fill();
     }
-    // 사진 끝에서 잘린 어깨가 칼로 자른 듯 보이지 않게 양옆을 부드럽게
     const e = document.createElement('canvas');
     e.width = Math.round(pw);
     e.height = Math.round(pw * 1.25);
     const f = e.getContext('2d');
     f.imageSmoothingQuality = 'high';
-    f.drawImage(cut, 0, 0, e.width, e.height);
-    f.globalCompositeOperation = 'destination-in';
-    const sd = f.createLinearGradient(0, 0, e.width, 0);
-    [0, 0.13, 0.87, 1].forEach((q, i) => sd.addColorStop(q, `rgba(0,0,0,${i % 3 ? 1 : 0})`));
-    f.fillStyle = sd;
-    f.fillRect(0, 0, e.width, e.height);
+    f.drawImage(pic, 0, 0, e.width, e.height);
+    // 가장자리 녹이기. 배경을 지운 인물은 사진 끝에서 어깨가 잘린 쪽만, 배경이 남은 사진은 넓게
+    const soft = (X1, Y1, n) => {
+      const q = f.createLinearGradient(X1 < 0 ? e.width : 0, 0, X1 < 0 ? 0 : X1 * e.width, Y1 * e.height);
+      q.addColorStop(0, 'rgba(0,0,0,0)');
+      q.addColorStop(X1 < 0 ? n : 1, 'rgba(0,0,0,1)');
+      f.fillStyle = q;
+      f.globalCompositeOperation = 'destination-in';
+      f.fillRect(0, 0, e.width, e.height);
+    };
+    if (tl) {
+      soft(own ? 0.12 : 0.3, 0, 1);
+    }
+    if (tr && (photo || !own)) {
+      soft(-1, 0, own ? 0.12 : 0.3); // 옆에 둔 인물의 오른쪽 어깨는 명함 밖으로 자연스럽게 나간다
+    }
+    if (!own) {
+      soft(0, 0.16, 1);
+    }
+    g.save();
+    if (own) {
+      // 바탕에서 떠오르도록 옅은 그림자
+      g.shadowColor = 'rgba(14,22,66,0.3)';
+      g.shadowBlur = 54;
+      g.shadowOffsetY = 18;
+    }
     g.drawImage(e, cx - pw / 2, y);
+    g.restore();
     // 아래 끝 지우기
-    const m = g.createLinearGradient(0, yb - 210, 0, yb - 14);
+    const m = g.createLinearGradient(0, yb - 170, 0, yb - 14);
     m.addColorStop(0, 'rgba(0,0,0,0)');
     m.addColorStop(1, 'rgba(0,0,0,1)');
     g.globalCompositeOperation = 'destination-out';
     g.fillStyle = m;
-    g.fillRect(0, yb - 210, W, H);
+    g.fillRect(0, yb - 170, W, H);
     x.drawImage(c, 0, 0);
-    const ez = side ? Math.min(1, (cx - pw * 0.4 - P + 60) / (eX - 40)) : 0; // 어깨에 닿지 않게
-    const yl = nameCol(hy + pw * 0.06, cx - pw * 0.2 - P, 118, side ? EH * ez : 0);
-    if (side) {
-      x.save();
-      x.translate(P, yl);
-      x.scale(ez, ez);
-      logos(0, 0);
-      x.restore();
+    if (per) {
+      const ez = side ? Math.min(1, (cx - pw * 0.4 - P + 60) / (eX - 40)) : 0; // 어깨에 닿지 않게
+      const yl = nameCol(hy + pw * 0.11, Math.max(260, cx - pw * (0.5 - hl) - P - 22), 118, side ? EH * ez : 0);
+      if (side) {
+        x.save();
+        x.translate(P, yl);
+        x.scale(ez, ez);
+        logos(0, 0);
+        x.restore();
+      }
     }
-  }
-  if (face) {
-    // 이름은 사진 왼쪽, 사진 높이의 가운데
-    const Y0 = band ? 206 : 184;
-    const room = (L.length ? top : H - 68) - 52 - Y0;
-    const slant = fr === 'slant';
-    const fh = Math.min(room, slant ? 9999 : fr === 'round' ? 430 : 620);
-    const y = slant ? Y0 : Y0 + (room - fh) / 2;
-    const fw = slant ? W * 0.54 : fr === 'round' ? fh : fh * 0.8;
-    const cw = (slant ? W * 0.47 : W - P - fw) - P - 36;
-    x.save();
-    x.imageSmoothingQuality = 'high';
-    if (slant) {
-      const b = y + fh;
-      const z = Math.max(W * 0.64, (b - band) * 0.8);
-      x.beginPath();
-      x.moveTo(W * 0.6, band);
-      x.lineTo(W, band);
-      x.lineTo(W, b);
-      x.lineTo(W * 0.46, b);
-      x.closePath();
-      x.clip();
-      x.drawImage(img, W * 0.77 - z / 2, b - z * 1.25, z, z * 1.25);
-    } else if (fr === 'round') {
-      x.beginPath();
-      x.arc(W - P - fw / 2, y + fh / 2, fh / 2, 0, 7);
-      x.clip();
-      x.drawImage(img, W - P - fw, y, fw, fw * 1.25);
-    } else {
-      RR(W - P - fw, y, fw, fh, 48);
-      x.clip();
-      x.drawImage(img, W - P - fw, y, fw, fh);
-    }
-    x.restore();
-    nameCol(y + fh / 2, cw, 100, 0);
   }
   L.reduce((y, b, i) => {
     y += i ? b.g : 0;
@@ -822,9 +780,9 @@ const vcDraw = (x, o, img, cut) => {
     x.fillRect(0, 0, W, band);
   }
   const lg = VLH[L_.lg] ? L_.lg : 'sigk'; // 처음 값: 영문과 국문
-  const slant = !band && ((face && fr === 'slant') || (per && (bk === 'half' || bk === 'slab'))); // 오른쪽 위가 찬 디자인
+  const slant = !band && per && bk === 'slab'; // 오른쪽 위가 찬 디자인
   const z0 = L_.lz === '2' ? 1.22 : 1;
-  const room = (slant ? (per && bk === 'half' ? W * 0.535 : W * 0.57) : W - P) - P; // 사선 사진이 있으면 사진 앞까지만
+  const room = (slant ? W * 0.57 : W - P) - P; // 사선 면이 있으면 그 앞까지만
   const kw = kq ? 172 * z0 : 0;
   const gap = 26 * z0;
   const far = kq && L_.kp === 'right' && !slant;
@@ -885,6 +843,33 @@ const vcFile = (o, b64) => {
   );
 };
 
+/* 고객 화면(web/card, web/report)의 연락처 저장. 휴대폰이 연락처 앱을 열면 고객이 '저장'을 한 번 누른다.
+   카카오톡 안에서는 파일을 받을 수 없어 휴대폰 브라우저에서 명함(k)을 열고 바로 저장을 이어 간다 */
+const vcSav = (o, img, k) => {
+  if (/KAKAOTALK/i.test(navigator.userAgent)) {
+    location.href =
+      'kakaotalk://web/openExternal?url=' +
+      encodeURIComponent(`https://incarmarketing.github.io/dsm-report/card/?k=${k}&s=1`);
+    return;
+  }
+  let b = '';
+  if (img) {
+    const c = document.createElement('canvas');
+    const w = img.naturalWidth;
+    c.width = c.height = 320;
+    c.getContext('2d').drawImage(img, 0, img.naturalHeight * 0.03, w, w, 0, 0, 320, 320);
+    b = c.toDataURL('image/jpeg', 0.8).split(',')[1];
+  }
+  const u = URL.createObjectURL(new Blob([vcFile(o, b)], { type: 'text/vcard' }));
+  const a = document.createElement('a');
+  a.href = u;
+  a.download = 'contact.vcf';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(u), 8000);
+};
+
       const API = 'https://asgvuudduyekabpprwht.supabase.co/rest/v1/rpc/dsm_vc_open';
       const KEY = 'sb_publishable_UQHpsYgDkay3JaNewuzzAQ_5eHGYcjX';
       const CN = {"iga": "GA 우수인증설계사", "gam": "GA 명장", "igl": "생명보험 우수인증설계사", "igs": "손해보험 우수인증설계사", "mdrt": "MDRT 회원", "cot": "COT 회원", "tot": "TOT 회원", "cfp": "CFP 자격자", "afpk": "AFPK 자격자"};
@@ -901,40 +886,6 @@ const vcFile = (o, b64) => {
           i.onerror = () => r(null);
           i.src = u;
         });
-      // 연락처 저장. 카카오톡 안에서는 파일을 받을 수 없어 휴대폰 브라우저로 넘긴다
-      const save = (o, img) => {
-        if (/KAKAOTALK/i.test(navigator.userAgent)) {
-          location.href =
-            'kakaotalk://web/openExternal?url=' +
-            encodeURIComponent(location.origin + location.pathname + '?k=' + k + '&s=1');
-          return;
-        }
-        let b = '';
-        if (img) {
-          const c = document.createElement('canvas');
-          c.width = c.height = 320;
-          c.getContext('2d').drawImage(
-            img,
-            0,
-            img.naturalHeight * 0.03,
-            img.naturalWidth,
-            img.naturalWidth,
-            0,
-            0,
-            320,
-            320,
-          );
-          b = c.toDataURL('image/jpeg', 0.8).split(',')[1];
-        }
-        const u = URL.createObjectURL(new Blob([vcFile(o, b)], { type: 'text/vcard' }));
-        const a = document.createElement('a');
-        a.href = u;
-        a.download = 'contact.vcf';
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(u), 8000);
-      };
       (async () => {
         let j;
         try {
@@ -988,10 +939,17 @@ const vcFile = (o, b64) => {
             $('g').appendChild(a);
           }
         });
-        $('s').onclick = () => save(o, img);
+        $('s').onclick = () => {
+          vcSav(o, img, k);
+          $('h').hidden = false;
+        };
         $('n').hidden = !o.certs.length;
         $('m').hidden = true;
         $('v').hidden = false;
+        // 리포트나 카카오톡에서 '연락처 저장'을 누르고 온 것이면 바로 이어 간다
+        if (q.get('s') === '1') {
+          $('s').click();
+        }
       })();
     </script>
   </body>
