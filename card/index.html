@@ -105,7 +105,7 @@
         <canvas id="c" width="1080" height="1350" role="img"></canvas>
         <div class="g" id="g"></div>
         <button class="s" id="s">연락처에 저장</button>
-        <p id="h" role="status" hidden>받은 연락처를 열고 '저장'을 누르면 끝나요</p>
+        <p id="h" role="status" hidden></p>
         <p id="n">인증·자격은 설계사 본인이 등록한 내용입니다.</p>
       </div>
     </main>
@@ -843,31 +843,74 @@ const vcFile = (o, b64) => {
   );
 };
 
-/* 고객 화면(web/card, web/report)의 연락처 저장. 휴대폰이 연락처 앱을 열면 고객이 '저장'을 한 번 누른다.
-   카카오톡 안에서는 파일을 받을 수 없어 휴대폰 브라우저에서 명함(k)을 열고 바로 저장을 이어 간다 */
-const vcSav = (o, img, k) => {
-  if (/KAKAOTALK/i.test(navigator.userAgent)) {
-    location.href =
-      'kakaotalk://web/openExternal?url=' +
-      encodeURIComponent(`https://incarmarketing.github.io/dsm-report/card/?k=${k}&s=1`);
-    return;
+// 안드로이드에서 이름과 번호가 채워진 '연락처 추가' 화면을 바로 여는 주소(사진은 실을 수 없다)
+const vcAdd = (o) =>
+  'intent:#Intent;action=android.intent.action.INSERT;type=vnd.android.cursor.dir/contact;' +
+  [
+    ['S.name', o.n],
+    ['S.phone', o.ph || o.tel],
+    ['i.phone_type', o.ph ? 2 : 3],
+    ['S.secondary_phone', o.ph && o.tel],
+    ['i.secondary_phone_type', o.ph && o.tel && 3],
+    ['S.company', [o.co, o.dept].filter(Boolean).join(' ')],
+    ['S.job_title', o.pos],
+    ['S.email', o.em],
+  ]
+    .filter((x) => x[1])
+    .map(([k, v]) => `${k}=${encodeURIComponent(v)};`)
+    .join('') +
+  'end';
+/* 고객 화면(web/card, web/report)의 연락처 저장. 마지막 '저장'은 고객이 누른다. say(1)은 연락처 앱이 열림, say(0)은 파일로 받음
+   안드로이드: 연락처 추가 화면을 바로 열어 보고, 브라우저가 막아 화면이 그대로면 연락처 파일로 넘어간다
+   카카오톡 안에서는 파일을 받을 수 없어 휴대폰 브라우저에서 명함(k)을 열고 저장을 이어 간다 */
+const vcSav = (o, img, k, say = () => {}) => {
+  const file = () => {
+    say(0);
+    if (/KAKAOTALK/i.test(navigator.userAgent)) {
+      location.href =
+        'kakaotalk://web/openExternal?url=' +
+        encodeURIComponent(`https://incarmarketing.github.io/dsm-report/card/?k=${k}&s=1`);
+      return;
+    }
+    let b = '';
+    if (img) {
+      const c = document.createElement('canvas');
+      const w = img.naturalWidth;
+      c.width = c.height = 320;
+      c.getContext('2d').drawImage(img, 0, img.naturalHeight * 0.03, w, w, 0, 0, 320, 320);
+      b = c.toDataURL('image/jpeg', 0.8).split(',')[1];
+    }
+    const u = URL.createObjectURL(new Blob([vcFile(o, b)], { type: 'text/vcard' }));
+    const a = document.createElement('a');
+    a.href = u;
+    a.download = 'contact.vcf';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 8000);
+  };
+  if (!/Android/i.test(navigator.userAgent)) {
+    return file();
   }
-  let b = '';
-  if (img) {
-    const c = document.createElement('canvas');
-    const w = img.naturalWidth;
-    c.width = c.height = 320;
-    c.getContext('2d').drawImage(img, 0, img.naturalHeight * 0.03, w, w, 0, 0, 320, 320);
-    b = c.toDataURL('image/jpeg', 0.8).split(',')[1];
-  }
-  const u = URL.createObjectURL(new Blob([vcFile(o, b)], { type: 'text/vcard' }));
-  const a = document.createElement('a');
-  a.href = u;
-  a.download = 'contact.vcf';
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(u), 8000);
+  // 연락처 앱이 앞으로 나오면 이 화면은 가려진다
+  let t = 0;
+  const out = () => {
+    if (t) {
+      clearTimeout(t);
+      t = 0;
+      say(1);
+    }
+  };
+  const hid = () => document.hidden && out();
+  t = setTimeout(() => {
+    t = 0;
+    window.removeEventListener('blur', out);
+    document.removeEventListener('visibilitychange', hid);
+    file();
+  }, 1500);
+  window.addEventListener('blur', out, { once: true });
+  document.addEventListener('visibilitychange', hid);
+  location.href = vcAdd(o);
 };
 
       const API = 'https://asgvuudduyekabpprwht.supabase.co/rest/v1/rpc/dsm_vc_open';
@@ -940,8 +983,10 @@ const vcSav = (o, img, k) => {
           }
         });
         $('s').onclick = () => {
-          vcSav(o, img, k);
-          $('h').hidden = false;
+          vcSav(o, img, k, (a) => {
+            $('h').textContent = a ? "연락처 앱에서 '저장'을 누르면 끝나요" : "받은 연락처를 열고 '저장'을 누르면 끝나요";
+            $('h').hidden = false;
+          });
         };
         $('n').hidden = !o.certs.length;
         $('m').hidden = true;

@@ -51,7 +51,13 @@ button{font:inherit;cursor:pointer;border:0}
 .thumbs img{width:100%;height:100%;object-fit:cover;object-position:top}
 .who{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:10px 14px;background:#fff}
 .who[hidden]{display:none}
-.gate .who{margin-top:26px;border-radius:18px;box-shadow:0 2px 14px rgba(30,40,70,.08)}
+.gate.wc{padding-top:18px}
+.gate.wc h1{font-size:21px;margin-top:22px}.gate.wc h1 br{display:none}
+.gate.wc p{margin-top:6px;font-size:14px}.gate.wc .pin{margin-top:14px;gap:8px}
+.vc{width:min(100%,calc(44vh * .8));min-width:220px;aspect-ratio:4/5;margin:0 auto;border-radius:24px;background:#dfe5f2;box-shadow:0 8px 26px rgba(39,57,140,.2);overflow:hidden}
+.vc[hidden]{display:none}
+.vc canvas{display:block;width:100%;height:100%}
+.gate .who{margin-top:14px;padding:0;background:none}
 .view .who{border-top:1px solid #e3e7ef}
 .who button{font-weight:700}
 .who .me{flex:1;min-width:0;display:flex;align-items:center;gap:12px;background:none;text-align:left;color:inherit;font-weight:400;min-height:44px}
@@ -61,8 +67,8 @@ button{font:inherit;cursor:pointer;border:0}
 .who .me b{font-size:16px}
 .who .me small{font-size:13px;color:#5b6275;margin-top:2px}
 .who p,.gate .who p{flex:0 0 100%;margin:0;font-size:14px;font-weight:600;color:#22408f;text-align:center}
-.gate .who .me{flex:0 0 100%}
-.gate .who a,.gate .who .sv{flex:1;text-align:center}
+.gate .who .me{display:none}
+.gate .who a,.gate .who .sv{flex:1;text-align:center;height:50px;line-height:50px}.gate .who a{background:#fff}.gate .who .sv{flex:2}
 @media(max-width:360px){.view .who{gap:8px}.view .who .me img{display:none}}
 .who a,.who .sv{flex:none;height:44px;line-height:44px;padding:0 14px;border-radius:14px;font-size:15px;font-weight:700;text-decoration:none}
 .who a{background:#eef1f7;color:#22408f}
@@ -75,14 +81,15 @@ button{font:inherit;cursor:pointer;border:0}
 <header><img src="logo-white.png" alt="인카금융서비스(주)"><span>보장분석 리포트</span></header>
 
 <section class="gate" id="gate">
-  <h1 id="ttl">보장분석 리포트가<br>도착했어요</h1>
+  <div class="vc" id="vc" hidden></div>
+  <div class="who" id="fa" hidden><button class="me" id="me"><img id="ph" alt="" hidden><span><b id="fn"></b><small id="fc"></small></span></button><a id="tel">전화</a><button class="sv" id="sv">연락처 저장</button><p id="hs" role="status" hidden></p></div>
+  <h1 id="ttl">보장분석 리포트가 <br>도착했어요</h1>
   <p id="msg">본인 확인을 위해 생년월일 6자리를 넣어 주세요. (예: 1988년 4월 17일 → 880417)</p>
   <form class="pin" id="f" autocomplete="off">
     <input id="pin" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="YYMMDD" aria-label="생년월일 6자리">
     <div class="err" id="err" role="alert"></div>
     <button class="go" id="go" disabled>리포트 보기</button>
   </form>
-  <div class="who" id="fa" hidden><button class="me" id="me"><img id="ph" alt="" hidden><span><b id="fn"></b><small id="fc"></small></span></button><a id="tel">전화</a><button class="sv" id="sv">연락처 저장</button><p id="hs" role="status" hidden>받은 연락처를 열고 '저장'을 누르면 끝나요</p></div>
   <p class="note">담당 설계사가 보낸 링크입니다. 링크는 보낸 날부터 30일 동안 열 수 있고, 생년월일을 5번 틀리면 잠깁니다. 문의는 담당 설계사에게 해 주세요.</p>
 </section>
 
@@ -826,31 +833,74 @@ const vcFile = (o, b64) => {
   );
 };
 
-/* 고객 화면(web/card, web/report)의 연락처 저장. 휴대폰이 연락처 앱을 열면 고객이 '저장'을 한 번 누른다.
-   카카오톡 안에서는 파일을 받을 수 없어 휴대폰 브라우저에서 명함(k)을 열고 바로 저장을 이어 간다 */
-const vcSav = (o, img, k) => {
-  if (/KAKAOTALK/i.test(navigator.userAgent)) {
-    location.href =
-      'kakaotalk://web/openExternal?url=' +
-      encodeURIComponent(`https://incarmarketing.github.io/dsm-report/card/?k=${k}&s=1`);
-    return;
+// 안드로이드에서 이름과 번호가 채워진 '연락처 추가' 화면을 바로 여는 주소(사진은 실을 수 없다)
+const vcAdd = (o) =>
+  'intent:#Intent;action=android.intent.action.INSERT;type=vnd.android.cursor.dir/contact;' +
+  [
+    ['S.name', o.n],
+    ['S.phone', o.ph || o.tel],
+    ['i.phone_type', o.ph ? 2 : 3],
+    ['S.secondary_phone', o.ph && o.tel],
+    ['i.secondary_phone_type', o.ph && o.tel && 3],
+    ['S.company', [o.co, o.dept].filter(Boolean).join(' ')],
+    ['S.job_title', o.pos],
+    ['S.email', o.em],
+  ]
+    .filter((x) => x[1])
+    .map(([k, v]) => `${k}=${encodeURIComponent(v)};`)
+    .join('') +
+  'end';
+/* 고객 화면(web/card, web/report)의 연락처 저장. 마지막 '저장'은 고객이 누른다. say(1)은 연락처 앱이 열림, say(0)은 파일로 받음
+   안드로이드: 연락처 추가 화면을 바로 열어 보고, 브라우저가 막아 화면이 그대로면 연락처 파일로 넘어간다
+   카카오톡 안에서는 파일을 받을 수 없어 휴대폰 브라우저에서 명함(k)을 열고 저장을 이어 간다 */
+const vcSav = (o, img, k, say = () => {}) => {
+  const file = () => {
+    say(0);
+    if (/KAKAOTALK/i.test(navigator.userAgent)) {
+      location.href =
+        'kakaotalk://web/openExternal?url=' +
+        encodeURIComponent(`https://incarmarketing.github.io/dsm-report/card/?k=${k}&s=1`);
+      return;
+    }
+    let b = '';
+    if (img) {
+      const c = document.createElement('canvas');
+      const w = img.naturalWidth;
+      c.width = c.height = 320;
+      c.getContext('2d').drawImage(img, 0, img.naturalHeight * 0.03, w, w, 0, 0, 320, 320);
+      b = c.toDataURL('image/jpeg', 0.8).split(',')[1];
+    }
+    const u = URL.createObjectURL(new Blob([vcFile(o, b)], { type: 'text/vcard' }));
+    const a = document.createElement('a');
+    a.href = u;
+    a.download = 'contact.vcf';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 8000);
+  };
+  if (!/Android/i.test(navigator.userAgent)) {
+    return file();
   }
-  let b = '';
-  if (img) {
-    const c = document.createElement('canvas');
-    const w = img.naturalWidth;
-    c.width = c.height = 320;
-    c.getContext('2d').drawImage(img, 0, img.naturalHeight * 0.03, w, w, 0, 0, 320, 320);
-    b = c.toDataURL('image/jpeg', 0.8).split(',')[1];
-  }
-  const u = URL.createObjectURL(new Blob([vcFile(o, b)], { type: 'text/vcard' }));
-  const a = document.createElement('a');
-  a.href = u;
-  a.download = 'contact.vcf';
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(u), 8000);
+  // 연락처 앱이 앞으로 나오면 이 화면은 가려진다
+  let t = 0;
+  const out = () => {
+    if (t) {
+      clearTimeout(t);
+      t = 0;
+      say(1);
+    }
+  };
+  const hid = () => document.hidden && out();
+  t = setTimeout(() => {
+    t = 0;
+    window.removeEventListener('blur', out);
+    document.removeEventListener('visibilitychange', hid);
+    file();
+  }, 1500);
+  window.addEventListener('blur', out, { once: true });
+  document.addEventListener('visibilitychange', hid);
+  location.href = vcAdd(o);
 };
 
 const CN = {"iga": "GA 우수인증설계사", "gam": "GA 명장", "igl": "생명보험 우수인증설계사", "igs": "손해보험 우수인증설계사", "mdrt": "MDRT 회원", "cot": "COT 회원", "tot": "TOT 회원", "cfp": "CFP 자격자", "afpk": "AFPK 자격자"};
@@ -864,8 +914,10 @@ const VK = new URLSearchParams(location.search).get('c') || '';
 let CARD = null, onCard = null;
 (async () => {
   if (!/^[A-Za-z0-9_-]{20,40}$/.test(VK)) return;
+  // 링크를 열면 디지털 명함이 맨 먼저 보인다. 받는 동안 자리를 비워 두어 아래 칸이 밀리지 않게 한다
+  $('vc').hidden = false; $('gate').classList.add('wc');
   const j = await (await fetch('https://asgvuudduyekabpprwht.supabase.co/rest/v1/rpc/dsm_vc_open', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: KEY }, body: JSON.stringify({ k: VK }) })).json();
-  if (!j || j.err || !j.n) return;
+  if (!j || j.err || !j.n) throw 0;
   const o = { ...j, certs: (j.certs || []).map((x) => CN[x]).filter(Boolean) };
   const pic = (u) => new Promise((r) => { if (!u) return r(null); const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = u; });
   const [img, cut] = await Promise.all([pic(j.img && 'data:image/jpeg;base64,' + j.img), pic(j.cut && 'data:image/webp;base64,' + j.cut), document.fonts.load('700 30px SUIT', '가').catch(() => {}), VLR]);
@@ -876,9 +928,9 @@ let CARD = null, onCard = null;
   if (img) { $('ph').src = img.src; $('ph').hidden = false; }
   const t = (o.ph || o.tel || '').replace(/[^\d+]/g, '');
   if (t) $('tel').href = 'tel:' + t; else $('tel').remove();
-  $('sv').onclick = () => { vcSav(o, img, VK); $('hs').hidden = false; };
-  $('fa').hidden = false; CARD = c; onCard?.();
-})().catch(() => {});
+  $('sv').onclick = () => vcSav(o, img, VK, (a) => { $('hs').textContent = a ? "연락처 앱에서 '저장'을 누르면 끝나요" : "받은 연락처를 열고 '저장'을 누르면 끝나요"; $('hs').hidden = false; });
+  $('fa').hidden = false; CARD = c; $('vc').appendChild(c); onCard?.();
+})().catch(() => { $('vc').hidden = true; $('gate').classList.remove('wc'); });
 $('pin').addEventListener('input', (e) => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 6); $('go').disabled = e.target.value.length !== 6; $('err').textContent = ''; });
 $('f').addEventListener('submit', async (e) => {
   e.preventDefault(); const pin = $('pin').value; if (pin.length !== 6) return;
@@ -900,17 +952,19 @@ function show(j) {
     const d = document.createElement('div'); d.className = 'pg'; d.innerHTML = `<img src="${u}" alt="${i + 1}쪽" ${i ? 'loading="lazy"' : ''}>`; tr.appendChild(d);
     const b = document.createElement('button'); b.setAttribute('aria-label', `${i + 1}쪽`); b.innerHTML = `<img src="${u}" alt="">`; b.onclick = () => go(i); th.appendChild(b);
   });
-  let cur = 0;
-  const mark = (i) => { cur = i; $('cnt').textContent = CARD && i === n - 1 ? '담당 설계사 명함' : `${i + 1} / ${j.pages.length}`; [...th.children].forEach((b, x) => b.classList.toggle('on', x === i)); th.children[i]?.scrollIntoView({ block: 'nearest', inline: 'center' }); $('prev').disabled = i === 0; $('next').disabled = i === n - 1; };
+  let cur = 0, at = 0; // at: 명함이 앞에 있으면 1
+  const mark = (i) => { cur = i; $('cnt').textContent = at && !i ? '담당 설계사 명함' : `${i + 1 - at} / ${j.pages.length}`; [...th.children].forEach((b, x) => b.classList.toggle('on', x === i)); th.children[i]?.scrollIntoView({ block: 'nearest', inline: 'center' }); $('prev').disabled = i === 0; $('next').disabled = i === n - 1; };
   const go = (i) => { i = Math.max(0, Math.min(n - 1, i)); tr.scrollTo({ left: i * tr.clientWidth, behavior: 'smooth' }); mark(i); };
   tr.addEventListener('scroll', () => { const i = Math.round(tr.scrollLeft / tr.clientWidth); if (i !== cur) mark(i); }, { passive: true });
-  // 마지막 장은 담당 설계사 명함. 저장 단추는 어느 장에서나 아래에 있다
+  // 맨 앞 장은 담당 설계사 명함이고 리포트 1쪽부터 보인다. 저장 단추는 어느 장에서나 아래에 있다
   $('view').insertBefore($('fa'), document.querySelector('.nav'));
   onCard = () => {
-    const d = document.createElement('div'); d.className = 'pg'; d.appendChild(CARD); tr.appendChild(d);
+    const d = document.createElement('div'); d.className = 'pg'; d.appendChild(CARD); tr.prepend(d);
     const m = document.createElement('canvas'); m.width = 88; m.height = 110; m.getContext('2d').drawImage(CARD, 0, 0, 88, 110);
-    const b = document.createElement('button'), i = n++; b.setAttribute('aria-label', '담당 설계사 명함'); b.appendChild(m); b.onclick = () => go(i); th.appendChild(b);
-    $('me').onclick = () => go(i); $('me').setAttribute('aria-label', '담당 설계사 명함 보기'); mark(cur);
+    const b = document.createElement('button'); b.setAttribute('aria-label', '담당 설계사 명함'); b.appendChild(m); th.prepend(b);
+    n++; at = 1; [...th.children].forEach((x, i) => (x.onclick = () => go(i)));
+    $('me').onclick = () => go(0); $('me').setAttribute('aria-label', '담당 설계사 명함 보기');
+    tr.scrollLeft = (cur + 1) * tr.clientWidth; mark(cur + 1);
   };
   $('prev').onclick = () => go(cur - 1); $('next').onclick = () => go(cur + 1);
   document.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') go(cur - 1); if (e.key === 'ArrowRight') go(cur + 1); });
